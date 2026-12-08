@@ -7,7 +7,7 @@
 
 
 // The API endpoint that returns a random joke
-const JOKE_URL = "https://official-joke-api.appspot.com/random_joke";
+const JOKE_URL = "https://icanhazdadjoke.com/";
 
 // Grab the elements where the joke will go
 const setupEl = document.getElementById("setup");
@@ -30,19 +30,27 @@ async function fetchJoke() {
   punchlineEl.textContent = "";
 
   // ✍️ Solve it here ✍️
+   
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 10000);
 
   try {
 
-    const response = await fetch(JOKE_URL);
+    const response = await fetch(JOKE_URL, {
+      headers: {
+        Accept: "application/json"
+      },
+      signal: controller.signal
+    });
 
     if (!response.ok) {
-      throw new Error("Failed to fetch joke");
+      throw new Error(`Joke API returned ${response.status}`);
     }
 
     const joke = await response.json();
 
-    if (joke.error) {
-      throw new Error("The API returned an error");
+    if (!joke || typeof joke.joke !== "string") {
+      throw new Error("The API returned an invalid joke");
     }
 
     displayJoke(joke);
@@ -53,9 +61,11 @@ async function fetchJoke() {
 
     setupEl.textContent = "Couldn't load a joke";
     punchlineEl.textContent = "";
+  } finally {
+    clearTimeout(timeoutId);
 
   }
-
+}
 
    
 
@@ -71,9 +81,8 @@ async function fetchJoke() {
 function displayJoke(joke) {
   // ✍️ Solve it here ✍️
    
-  setupEl.textContent = joke.setup;
-
-  punchlineEl.textContent = joke.delivery;
+  setupEl.textContent = joke.joke;
+  punchlineEl.textContent = "";
 
 }
 
@@ -87,6 +96,7 @@ function displayJoke(joke) {
 const button = document.getElementById("new-joke");
 
 button.addEventListener("click", fetchJoke);
+
 
 
 /* ------------------------------------------------------------
