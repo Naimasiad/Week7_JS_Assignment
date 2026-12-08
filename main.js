@@ -31,9 +31,33 @@ async function fetchJoke() {
 
   // ✍️ Solve it here ✍️
 
-   
-}
+  try {
 
+    const response = await fetch(JOKE_URL);
+
+    if (!response.ok) {
+      throw new Error("Failed to fetch joke");
+    }
+
+    const joke = await response.json();
+
+    if (joke.error) {
+      throw new Error("The API returned an error");
+    }
+
+    displayJoke(joke);
+
+  } catch (error) {
+
+    console.error(error);
+
+    setupEl.textContent = "Couldn't load a joke";
+    punchlineEl.textContent = "";
+
+  }
+
+
+   
 
 /* ------------------------------------------------------------
    Task 2: displayJoke(joke)
@@ -46,8 +70,11 @@ async function fetchJoke() {
 
 function displayJoke(joke) {
   // ✍️ Solve it here ✍️
-
    
+  setupEl.textContent = joke.setup;
+
+  punchlineEl.textContent = joke.delivery;
+
 }
 
 
@@ -57,7 +84,9 @@ function displayJoke(joke) {
 
 // ✍️ Solve it here ✍️
 
+const button = document.getElementById("new-joke");
 
+button.addEventListener("click", fetchJoke);
 
 
 /* ------------------------------------------------------------
@@ -65,5 +94,6 @@ function displayJoke(joke) {
    ------------------------------------------------------------ */
 
 // ✍️ Solve it here ✍️
-
+   
+fetchJoke();
 
